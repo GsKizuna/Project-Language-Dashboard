@@ -1,0 +1,52 @@
+# Python
+.venv/
+venv/
+env/
+__pycache__/
+*.py[cod]
+*.pyo
+.pytest_cache/
+.mypy_cache/
+.coverage
+coverage.xml
+htmlcov/
+
+# Runtime data
+dashboard.db
+*.db-journal
+*.db-wal
+*.db-shm
+data/*
+!data/.gitkeep
+logs/*
+!logs/.gitkeep
+
+# Local project mount for Docker
+projects/*
+!projects/.gitkeep
+
+# Environment / local overrides
+.env
+.env.local
+*.local.json
+
+# IDE / editors
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# Build / packages
+dist/
+build/
+*.egg-info/
+
+# Temporary files
+*.tmp
+*.bak
+*.log

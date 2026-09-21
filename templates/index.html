@@ -1,0 +1,146 @@
+<!--
+  This Source Code Form is subject to the terms of the Mozilla Public
+  License, v. 2.0. If a copy of the MPL was not distributed with this
+  file, You can obtain one at https://mozilla.org/MPL/2.0/.
+-->
+
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Project Language Dashboard</title>
+  <link rel="stylesheet" href="/static/app.css">
+</head>
+<body>
+  <header class="topbar">
+    <div>
+      <p class="eyebrow" data-i18n="eyebrow"></p>
+      <h1 data-i18n="title">Project Language Dashboard</h1>
+      <p class="subtitle" data-i18n="subtitle"></p>
+    </div>
+    <div class="actions">
+      <div class="version-tools">
+        <a
+          id="versionStatus"
+          class="version-status version-checking"
+          data-current-version="{{ current_version }}"
+          aria-live="polite"
+          aria-disabled="true"
+          target="_blank"
+          rel="noopener noreferrer"
+        ></a>
+        <button
+          id="updateCheckBtn"
+          class="version-refresh-button"
+          type="button"
+        ></button>
+      </div>
+      <label class="language-picker" for="languageSelect">
+        <span data-i18n="languageLabel"></span>
+        <select id="languageSelect" aria-label="Language"></select>
+      </label>
+      <button id="settingsBtn" class="button secondary hidden" data-i18n="configureDisk"></button>
+      <button id="rescanBtn" class="button" data-i18n="rescan"></button>
+    </div>
+  </header>
+
+  <main>
+    <section class="summary-grid">
+      <article class="summary-card">
+        <span data-i18n="root"></span>
+        <strong id="rootPath">—</strong>
+      </article>
+      <article class="summary-card">
+        <span data-i18n="projects"></span>
+        <strong id="projectCount">0</strong>
+      </article>
+      <article class="summary-card">
+        <span data-i18n="ignoredFolders"></span>
+        <strong id="ignoredCount">0</strong>
+      </article>
+      <article class="summary-card">
+        <span data-i18n="watcher"></span>
+        <strong id="watcherStatus">—</strong>
+      </article>
+    </section>
+
+    <section id="scanBanner" class="scan-banner hidden">
+      <div>
+        <strong data-i18n="scanning"></strong>
+        <span id="scanText">0 / 0</span>
+      </div>
+      <progress id="scanProgress" max="1" value="0"></progress>
+    </section>
+
+    <section class="toolbar">
+      <input id="searchInput" type="search" placeholder="" data-i18n-placeholder="searchPlaceholder">
+      <select id="sortSelect">
+        <option value="name" data-i18n="sortName"></option>
+        <option value="size" data-i18n="sortSize"></option>
+        <option value="files" data-i18n="sortFiles"></option>
+        <option value="date" data-i18n="sortDate"></option>
+      </select>
+    </section>
+
+    <section id="emptyState" class="empty-state hidden">
+      <h2 data-i18n="noProjectsTitle"></h2>
+      <p data-i18n="noProjectsText"></p>
+      <button class="button hidden" id="emptySettingsBtn" data-i18n="configureDisk"></button>
+    </section>
+
+    <section id="projectGrid" class="project-grid"></section>
+
+    <details class="ignored-panel">
+      <summary data-i18n="ignoredRootFolders"></summary>
+      <div id="ignoredList" class="ignored-list"></div>
+      <p class="hint" data-i18n="activeRules"></p>
+    </details>
+  </main>
+
+  <dialog id="settingsDialog">
+    <form id="settingsForm" method="dialog">
+      <h2 data-i18n="configureRoot"></h2>
+      <p data-i18n="configureRootHelp"></p>
+
+      <label>
+        <span data-i18n="pathLabel"></span>
+        <input id="rootInput" name="rootPath" placeholder="D:\" autocomplete="off" required>
+      </label>
+
+      <p class="hint" data-i18n="pathExamples"></p>
+
+      <p id="settingsError" class="error hidden"></p>
+
+      <div class="dialog-actions">
+        <button type="button" class="button secondary" id="cancelSettings" data-i18n="cancel"></button>
+        <button type="submit" class="button" data-i18n="saveAndScan"></button>
+      </div>
+    </form>
+  </dialog>
+
+
+  <footer class="dashboard-footer">
+    <div class="footer-content">
+      <span id="footerMainText"></span>
+      <nav class="footer-links" aria-label="Footer links">
+        <a
+          id="footerGithubLink"
+          href="{{ footer.profile_url }}"
+          target="_blank"
+          rel="noopener noreferrer"
+        ></a>
+        <span class="footer-separator">·</span>
+        <a
+          id="footerPresentationLink"
+          href="{{ footer.presentation_url }}"
+          target="_blank"
+          rel="noopener noreferrer"
+        ></a>
+      </nav>
+    </div>
+  </footer>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>

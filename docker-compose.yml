@@ -1,0 +1,30 @@
+services:
+  project-dashboard:
+    build: .
+    container_name: project-language-dashboard
+    restart: unless-stopped
+
+    ports:
+      - "5050:5050"
+
+    environment:
+      PROJECTS_ROOT: /projects
+      DASHBOARD_DB_PATH: /data/dashboard.db
+      WATCHER_MODE: polling
+      DASHBOARD_HOST: 0.0.0.0
+      DASHBOARD_PORT: 5050
+      DASHBOARD_LOG_DIR: /data/logs
+
+    volumes:
+      # Remplace ./projects par le dossier/disque contenant tes projets.
+      # Linux/macOS, exemple :
+      #   - /mnt/projets:/projects:ro
+      #
+      # Windows / Docker Desktop, exemple :
+      #   - ./projects:/projects:ro
+      #
+      # Le montage en lecture seule protège tes projets.
+      - ./projects:/projects:ro
+
+      # Base SQLite persistante.
+      - ./data:/data
