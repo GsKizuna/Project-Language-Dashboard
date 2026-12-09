@@ -2,7 +2,7 @@
 import json
 import re
 import secrets
-from flask import jsonify, render_template, request, session
+from flask import jsonify, render_template, request, session, Response
 import db
 
 
@@ -40,6 +40,56 @@ def register_groups(app):
     def groups_admin():
         session.setdefault('groups_csrf', secrets.token_urlsafe(32))
         return render_template('admin_groups.html', csrf=session['groups_csrf'])
+
+    @app.post('/api/projects/<int:project_id>/metadata')
+    def project_metadata_save(project_id):
+        token = session.get('groups_csrf')
+        if not token or not secrets.compare_digest(token, request.headers.get('X-CSRF-Token', '')):
+            return jsonify(error='Invalid CSRF token'), 403
+        data = request.get_json(silent=True)
+        if not isinstance(data, dict):
+            return jsonify(error='Invalid payload'), 400
+        name, description = data.get('display_name'), data.get('description')
+        if not isinstance(name, str) or not isinstance(description, str) or len(name.strip()) > 150 or len(description) > 2000:
+            return jsonify(error='Invalid project metadata'), 400
+        if not db.set_project_metadata(project_id, name.strip(), description.strip()):
+            return jsonify(error='Project not found'), 404
+        return jsonify(ok=True)
+
+    @app.get('/api/projects/<int:project_id>/media/<kind>')
+    def project_media_get(project_id, kind):
+        if kind not in ('banner', 'icon'):
+            return jsonify(error='Invalid media kind'), 404
+        row = db.get_project_media(project_id, kind)
+        if row is None:
+            return jsonify(error='Image not found'), 404
+        return Response(row['content'], mimetype=row['mime'], headers={'X-Content-Type-Options': 'nosniff', 'Cache-Control': 'no-cache'})
+
+    @app.route('/api/projects/<int:project_id>/media/<kind>', methods=['POST', 'DELETE'])
+    def project_media_change(project_id, kind):
+        token = session.get('groups_csrf')
+        if not token or not secrets.compare_digest(token, request.headers.get('X-CSRF-Token', '')):
+            return jsonify(error='Invalid CSRF token'), 403
+        if kind not in ('banner', 'icon'):
+            return jsonify(error='Invalid media kind'), 404
+        if request.method == 'DELETE':
+            if not db.set_project_media(project_id, kind, None, None):
+                return jsonify(error='Project not found'), 404
+            return jsonify(revision=None)
+        from project_images import normalize_image, MAX_UPLOAD
+        if request.content_length is not None and request.content_length > MAX_UPLOAD:
+            return jsonify(error='Image trop volumineuse (5 Mio maximum).'), 413
+        raw = request.stream.read(MAX_UPLOAD + 1)
+        if len(raw) > MAX_UPLOAD:
+            return jsonify(error='Image trop volumineuse (5 Mio maximum).'), 413
+        try:
+            mime, content = normalize_image(raw, kind)
+        except ValueError as exc:
+            return jsonify(error=str(exc)), 400
+        if not db.set_project_media(project_id, kind, mime, content):
+            return jsonify(error='Project not found'), 404
+        import hashlib
+        return jsonify(revision=hashlib.sha256(content).hexdigest())
 
     @app.get('/api/groups')
     def groups_list():

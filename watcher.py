@@ -13,7 +13,7 @@ from watchdog.events import FileSystemEvent, FileSystemEventHandler
 from watchdog.observers import Observer
 from watchdog.observers.polling import PollingObserver
 
-from scanner import IGNORED_DIR_NAMES, is_root_ignored
+from scanner import ignored_dir_names, is_root_ignored
 
 
 class ProjectEventHandler(FileSystemEventHandler):
@@ -28,7 +28,6 @@ class ProjectEventHandler(FileSystemEventHandler):
         self.debounce_seconds = debounce_seconds
         self._timers: dict[str, threading.Timer] = {}
         self._lock = threading.Lock()
-        self._ignored = {x.casefold() for x in IGNORED_DIR_NAMES}
 
     def on_any_event(self, event: FileSystemEvent) -> None:
         if event.event_type in {"opened", "closed_no_write"}:
@@ -50,7 +49,9 @@ class ProjectEventHandler(FileSystemEventHandler):
         if is_root_ignored(project_name):
             return
 
-        if any(part.casefold() in self._ignored for part in rel.parts[1:-1]):
+        excluded_dirs = ignored_dir_names()
+        parts = rel.parts[1:] if event.is_directory else rel.parts[1:-1]
+        if any(part.casefold() in excluded_dirs for part in parts):
             return
 
         project_path = self.root / project_name

@@ -80,6 +80,14 @@ El proyecto funciona en **Windows**, **Linux**, **macOS**, con **Docker** y detr
 
 ---
 
+## Personalización de proyectos y exclusiones
+
+En `/admin`, seleccione un proyecto para editar su nombre visible y descripción o restaurar el nombre original. Las carpetas físicas no cambian. Importe, previsualice, guarde o elimine por separado un banner y un icono (PNG, JPEG o WebP, hasta 5 MiB por imagen). Las imágenes se convierten a WebP y se guardan en SQLite junto con los metadatos, independientemente de los análisis. La migración es automática; haga una copia de seguridad de la base de datos antes de actualizar.
+
+La sección `scanner` de `dashboard-config.json` contiene `root_ignored_prefixes`, `root_ignored_names` e `ignored_dir_names`. Las exclusiones generales también se aplican a la raíz de cada fuente. Las listas personalizadas sustituyen sus valores predeterminados; añada `.vs` para excluir las carpetas de Visual Studio. Las extensiones y los nombres reconocidos permanecen definidos en el escáner.
+
+Tras actualizar en Windows, instale las dependencias en el entorno virtual existente con `.\.venv\Scripts\python.exe -m pip install -r requirements.txt` y reinicie el servicio. Pillow es necesario para las imágenes.
+
 ## Modos de ejecución
 
 | Modo | Dirección típica |
@@ -287,7 +295,7 @@ Consulta [`CONTRIBUTING.md`](./CONTRIBUTING.md).
 <div align="center">
 
 **Project Language Dashboard**  
-**Version 1.0.1**
+**Version 1.1.0**
 
 Copyright © Damien James Ramon · **MPL-2.0**
 

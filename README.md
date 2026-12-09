@@ -80,6 +80,14 @@ Le projet fonctionne sous **Windows**, **Linux**, **macOS**, avec **Docker**, ou
 
 ---
 
+## Personnalisation des projets et exclusions
+
+Dans `/admin`, sélectionnez un projet pour modifier son nom d'affichage et sa description, ou restaurer son nom d'origine. Les dossiers physiques ne sont pas renommés. Importez, prévisualisez, enregistrez ou supprimez séparément une bannière et une icône (PNG, JPEG ou WebP, 5 Mio maximum par image). Les médias sont convertis en WebP et conservés dans SQLite avec les métadonnées, indépendamment des analyses. La migration est automatique ; sauvegardez la base avant la mise à jour.
+
+Dans `dashboard-config.json`, la section `scanner` contient `root_ignored_prefixes`, `root_ignored_names` et `ignored_dir_names`. Les exclusions générales s'appliquent également à la racine de chaque source. Les listes personnalisées remplacent les valeurs par défaut correspondantes ; ajoutez `.vs` si vous souhaitez exclure les dossiers Visual Studio. Les extensions et noms de fichiers reconnus restent définis dans le scanner.
+
+Après une mise à jour Windows, installez les dépendances dans l'environnement virtuel existant avec `.\.venv\Scripts\python.exe -m pip install -r requirements.txt`, puis redémarrez le service. Pillow est requis pour les médias.
+
 ## Modes d'utilisation
 
 | Mode | Adresse typique |
@@ -301,7 +309,7 @@ Voir [`CONTRIBUTING.md`](./CONTRIBUTING.md).
 <div align="center">
 
 **Project Language Dashboard**  
-**Version 1.0.1**
+**Version 1.1.0**
 
 Copyright © Damien James Ramon · **MPL-2.0**
 

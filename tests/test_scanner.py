@@ -90,3 +90,29 @@ def test_scan_project_counts_languages_and_ignores_technical_dirs(tmp_path: Path
     assert {"Python", "JSON", "INI"} <= names
     assert "JavaScript" not in names
     assert result["source_files"] == 3
+
+
+def test_configurable_exclusions(tmp_path, monkeypatch):
+    import json
+    import scanner
+
+    config = tmp_path / "dashboard-config.json"
+    monkeypatch.setattr(scanner, "SCANNER_CONFIG_PATH", config)
+    assert scanner.is_root_ignored("$RECYCLE.BIN")
+    config.write_text(json.dumps({"scanner": {
+        "root_ignored_names": ["Custom"],
+        "root_ignored_prefixes": ["Skip-"],
+        "ignored_dir_names": ["Generated"],
+    }}), encoding="utf-8")
+    assert scanner.is_root_ignored("CUSTOM")
+    assert scanner.is_root_ignored("skip-demo")
+    assert not scanner.is_root_ignored("$RECYCLE.BIN")
+    assert scanner.ignored_dir_names() == {"generated"}
+    project = tmp_path / "project"
+    (project / "Generated").mkdir(parents=True)
+    (project / "Generated" / "ignored.py").write_text("pass", encoding="utf-8")
+    (project / "main.py").write_text("pass", encoding="utf-8")
+    assert scanner.scan_project(project)["source_files"] == 1
+    config.write_text("invalid json", encoding="utf-8")
+    assert scanner.is_root_ignored("$RECYCLE.BIN")
+    assert "node_modules" in scanner.ignored_dir_names()

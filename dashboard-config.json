@@ -1,5 +1,56 @@
 {
   "footer": {
     "mode": "copyright"
+  },
+  "scanner": {
+    "root_ignored_prefixes": [
+      "『Aide』",
+      "『Projet』"
+    ],
+    "root_ignored_names": [
+      "$RECYCLE.BIN",
+      "System Volume Information",
+      ".github",
+      ".github-private"
+    ],
+    "ignored_dir_names": [
+      "Templates",
+      "Engine",
+      "FeaturePacks",
+      "Samples",
+      ".git",
+      ".vs",
+      ".hg",
+      ".svn",
+      ".idea",
+      ".vscode",
+      "__pycache__",
+      "node_modules",
+      "bower_components",
+      "vendor",
+      "dist",
+      "build",
+      "out",
+      ".next",
+      ".nuxt",
+      ".svelte-kit",
+      "coverage",
+      ".coverage",
+      "venv",
+      ".venv",
+      "env",
+      ".env",
+      "target",
+      "bin",
+      "obj",
+      "packages",
+      ".cache",
+      ".parcel-cache",
+      ".turbo",
+      ".gradle",
+      ".mypy_cache",
+      ".pytest_cache",
+      ".tox"
+    ]
   }
 }

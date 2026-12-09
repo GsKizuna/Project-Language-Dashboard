@@ -2,6 +2,30 @@
 
 All notable public releases of Project Language Dashboard are documented here.
 
+## 1.1.0 — 2026-12-09
+
+### Added
+
+- Per-project display names and descriptions, editable in the local administration, with original-name restoration.
+- Optional project banners and icons with independent upload, preview, replacement and removal.
+- Image normalization to WebP using Pillow, with a 5 MiB upload limit per image.
+- Persistent project metadata and media in SQLite with automatic schema migration.
+- Configurable scanner exclusions in `dashboard-config.json` for root prefixes, root names and general directory names.
+- Search by customized project name or description.
+
+### Changed
+
+- Harmonized the project administration controls with the existing purple theme.
+- General directory exclusions now also apply to project discovery at each source root, with shared scanner/watcher rules.
+- Existing groups, multiple sources and physical project paths remain supported.
+- Updated version markers and browser asset cache keys to 1.1.0.
+- Pillow is required in the application's Python environment for image processing.
+
+### Validation
+
+- Manual full scan of 115 projects: the customized name, description, banner and icon of World of Aléone were retained (user-reported).
+- Full automated integration coverage of the final combined release has not been established.
+
 ## 1.0.1 — 2026-12-09
 
 ### Added

@@ -80,6 +80,14 @@ The project supports **Windows**, **Linux**, **macOS**, **Docker**, and **XAMPP 
 
 ---
 
+## Project customization and exclusions
+
+In `/admin`, select a project to edit its display name and description or restore its original name. Physical folders are not renamed. Upload, preview, save or remove a banner and icon independently (PNG, JPEG or WebP, up to 5 MiB per image). Media is converted to WebP and stored in SQLite with metadata, independently of scans. Migration is automatic; back up the database before updating.
+
+The `scanner` section of `dashboard-config.json` contains `root_ignored_prefixes`, `root_ignored_names` and `ignored_dir_names`. General directory exclusions also apply at each source root. Custom lists replace their respective defaults; add `.vs` to exclude Visual Studio folders. Recognized extensions and filenames remain defined in the scanner.
+
+After a Windows update, install dependencies in the existing virtual environment using `.\.venv\Scripts\python.exe -m pip install -r requirements.txt`, then restart the service. Pillow is required for media.
+
 ## Running modes
 
 | Mode | Typical address |
@@ -301,7 +309,7 @@ See [`CONTRIBUTING.md`](./CONTRIBUTING.md).
 <div align="center">
 
 **Project Language Dashboard**  
-**Version 1.0.1**
+**Version 1.1.0**
 
 Copyright © Damien James Ramon · **MPL-2.0**
 

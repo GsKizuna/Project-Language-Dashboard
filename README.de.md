@@ -80,6 +80,14 @@ Das Projekt unterstützt **Windows**, **Linux**, **macOS**, **Docker** sowie **X
 
 ---
 
+## Projektanpassung und Ausschlüsse
+
+Wählen Sie unter `/admin` ein Projekt aus, um Anzeigenamen und Beschreibung zu bearbeiten oder den ursprünglichen Namen wiederherzustellen. Physische Ordner bleiben unverändert. Banner und Symbol können unabhängig hochgeladen, in der Vorschau angezeigt, gespeichert oder entfernt werden (PNG, JPEG oder WebP, maximal 5 MiB pro Bild). Bilder werden in WebP konvertiert und zusammen mit Metadaten unabhängig von Scans in SQLite gespeichert. Die Migration erfolgt automatisch; sichern Sie die Datenbank vor dem Update.
+
+Der Abschnitt `scanner` in `dashboard-config.json` enthält `root_ignored_prefixes`, `root_ignored_names` und `ignored_dir_names`. Allgemeine Ordnerausschlüsse gelten auch auf der obersten Ebene jeder Quelle. Benutzerdefinierte Listen ersetzen die jeweiligen Standardwerte; ergänzen Sie `.vs`, um Visual-Studio-Ordner auszuschließen. Erkannte Erweiterungen und Dateinamen bleiben im Scanner definiert.
+
+Installieren Sie nach einem Windows-Update die Abhängigkeiten in der bestehenden virtuellen Umgebung mit `.\.venv\Scripts\python.exe -m pip install -r requirements.txt` und starten Sie den Dienst neu. Pillow wird für Bilder benötigt.
+
 ## Betriebsarten
 
 | Modus | Typische Adresse |
@@ -287,7 +295,7 @@ Siehe [`CONTRIBUTING.md`](./CONTRIBUTING.md).
 <div align="center">
 
 **Project Language Dashboard**  
-**Version 1.0.1**
+**Version 1.1.0**
 
 Copyright © Damien James Ramon · **MPL-2.0**
 

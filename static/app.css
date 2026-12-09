@@ -762,3 +762,25 @@ dialog label {
 .source-row small {flex-basis:100%;}
 #settingsDialog {width:min(95vw,850px);}
 #rootPath {overflow-wrap:anywhere;}
+
+/* Project media and administration */
+.admin-page textarea, .admin-page input[type=file] {
+  font: inherit; color: var(--text); background: var(--panel-2);
+  border: 1px solid var(--line); border-radius: 8px; padding: 10px;
+}
+.admin-page textarea { resize: vertical; min-height: 90px; }
+.admin-page button { font: inherit; color: var(--text); background: linear-gradient(180deg,#9a66eb,#7741d2); border: 1px solid var(--line); border-radius: 8px; padding: 9px 13px; margin: 4px 0; }
+.admin-page button[type=button] { background: var(--panel-2); }
+.admin-page button:disabled { opacity: .45; cursor: not-allowed; }
+.admin-page button:hover:not(:disabled), .admin-page textarea:focus { border-color: var(--cyan); }
+.admin-page input[type=file] { display: block; width: 100%; margin: 8px 0; }
+.admin-page input::file-selector-button { font: inherit; color: var(--text); background: var(--panel); border: 1px solid var(--line); border-radius: 5px; padding: 6px; }
+.project-media-editor { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(240px,100%),1fr)); gap: 14px; margin: 16px 0; }
+.media-preview { display: block; max-width: 100%; background: var(--panel-2); border: 1px solid var(--line); border-radius: 8px; }
+.media-preview[hidden] { display: none; }
+.banner-preview { width: 100%; aspect-ratio: 16/6; object-fit: cover; }
+.icon-preview { width: 80px; height: 80px; object-fit: contain; }
+.project-banner { display: block; width: 100%; aspect-ratio: 16/6; object-fit: cover; border-radius: 9px; margin-bottom: 14px; }
+.project-title { display: flex; align-items: center; gap: 9px; }
+.project-title span { min-width: 0; overflow-wrap: anywhere; }
+.project-icon { width: 36px; height: 36px; flex: 0 0 36px; object-fit: contain; border-radius: 6px; }

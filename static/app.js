@@ -524,6 +524,8 @@ function filteredProjects() {
     items = items.filter((project) => {
       const haystack = [
         project.name,
+        project.display_name,
+        project.description,
         project.path,
         ...(project.languages || []).map((lang) => lang.name),
         ...(project.unreal_assets || []).map((asset) => asset.name),
@@ -545,7 +547,7 @@ function filteredProjects() {
       );
       break;
     default:
-      items.sort((a, b) => a.name.localeCompare(b.name, currentLocale, { sensitivity: "base" }));
+      items.sort((a, b) => (a.display_name || a.name).localeCompare(b.display_name || b.name, currentLocale, { sensitivity: "base" }));
   }
 
   return items;
@@ -606,10 +608,12 @@ function renderProjects() {
 
     return `
       <article class="project-card">
+        ${project.banner_revision ? `<img class="project-banner" src="/api/projects/${Number(project.id)}/media/banner?v=${encodeURIComponent(project.banner_revision)}" alt="" loading="lazy">` : ""}
         <div class="project-head">
           <div>
-            <h2 class="project-title">${escapeHtml(project.name)}</h2>
+            <h2 class="project-title">${project.icon_revision ? `<img class="project-icon" src="/api/projects/${Number(project.id)}/media/icon?v=${encodeURIComponent(project.icon_revision)}" alt="" loading="lazy">` : ""}<span>${escapeHtml(project.display_name || project.name)}</span></h2>
             <p class="path">${escapeHtml(project.path)}</p>
+            ${project.description ? `<p class="project-description" style="white-space:pre-wrap;overflow-wrap:anywhere">${escapeHtml(project.description)}</p>` : ""}
           </div>
           <button class="small-button" data-rescan="${project.id}">↻</button>
         </div>

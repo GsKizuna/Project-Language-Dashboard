@@ -35,6 +35,21 @@ def init_db() -> None:
                 value TEXT NOT NULL
             );
 
+            CREATE TABLE IF NOT EXISTS project_metadata (
+                path TEXT PRIMARY KEY,
+                display_name TEXT NOT NULL DEFAULT '',
+                description TEXT NOT NULL DEFAULT ''
+            );
+
+            CREATE TABLE IF NOT EXISTS project_media (
+                path TEXT NOT NULL,
+                kind TEXT NOT NULL CHECK(kind IN ('banner', 'icon')),
+                mime TEXT NOT NULL,
+                content BLOB NOT NULL,
+                revision TEXT NOT NULL,
+                PRIMARY KEY(path, kind)
+            );
+
             CREATE TABLE IF NOT EXISTS projects (
                 id INTEGER PRIMARY KEY AUTOINCREMENT,
                 name TEXT NOT NULL,
@@ -163,6 +178,8 @@ def delete_missing_projects(existing_paths: set[str]) -> None:
 
 def _row_to_project(row: sqlite3.Row) -> dict[str, Any]:
     item = dict(row)
+    item["display_name"] = item.get("display_name") or ""
+    item["description"] = item.get("description") or ""
 
     try:
         item["languages"] = json.loads(item.pop("languages_json"))
@@ -183,10 +200,10 @@ def get_projects() -> list[dict[str, Any]]:
     with _lock, _connect() as conn:
         rows = conn.execute(
             """
-            SELECT id, name, path, total_bytes, source_files,
-                   languages_json, unreal_assets_json,
-                   last_scanned_at, scan_error
-            FROM projects
+            SELECT projects.*, project_metadata.display_name, project_metadata.description,
+                (SELECT revision FROM project_media WHERE path=projects.path AND kind='banner') AS banner_revision,
+                (SELECT revision FROM project_media WHERE path=projects.path AND kind='icon') AS icon_revision
+            FROM projects LEFT JOIN project_metadata USING(path)
             ORDER BY name COLLATE NOCASE
             """
         ).fetchall()
@@ -198,10 +215,10 @@ def get_project(project_id: int) -> dict[str, Any] | None:
     with _lock, _connect() as conn:
         row = conn.execute(
             """
-            SELECT id, name, path, total_bytes, source_files,
-                   languages_json, unreal_assets_json,
-                   last_scanned_at, scan_error
-            FROM projects
+            SELECT projects.*, project_metadata.display_name, project_metadata.description,
+                (SELECT revision FROM project_media WHERE path=projects.path AND kind='banner') AS banner_revision,
+                (SELECT revision FROM project_media WHERE path=projects.path AND kind='icon') AS icon_revision
+            FROM projects LEFT JOIN project_metadata USING(path)
             WHERE id = ?
             """,
             (project_id,),
@@ -211,3 +228,36 @@ def get_project(project_id: int) -> dict[str, Any] | None:
         return None
 
     return _row_to_project(row)
+
+
+def set_project_metadata(project_id: int, display_name: str, description: str) -> bool:
+    with _lock, _connect() as conn:
+        row = conn.execute("SELECT path FROM projects WHERE id=?", (project_id,)).fetchone()
+        if row is None:
+            return False
+        conn.execute("""INSERT INTO project_metadata(path, display_name, description) VALUES (?, ?, ?)
+            ON CONFLICT(path) DO UPDATE SET display_name=excluded.display_name, description=excluded.description""",
+            (row["path"], display_name, description))
+        return True
+
+
+def set_project_media(project_id: int, kind: str, mime: str | None, content: bytes | None) -> bool:
+    import hashlib
+    if kind not in ('banner', 'icon'):
+        raise ValueError('Invalid media kind')
+    with _lock, _connect() as conn:
+        row = conn.execute('SELECT path FROM projects WHERE id=?', (project_id,)).fetchone()
+        if row is None:
+            return False
+        if content is None:
+            conn.execute('DELETE FROM project_media WHERE path=? AND kind=?', (row['path'], kind))
+        else:
+            conn.execute("""INSERT INTO project_media(path,kind,mime,content,revision) VALUES (?,?,?,?,?)
+                ON CONFLICT(path,kind) DO UPDATE SET mime=excluded.mime,content=excluded.content,revision=excluded.revision""",
+                (row['path'], kind, mime, content, hashlib.sha256(content).hexdigest()))
+        return True
+
+
+def get_project_media(project_id: int, kind: str):
+    with _lock, _connect() as conn:
+        return conn.execute('SELECT mime,content,revision FROM project_media JOIN projects USING(path) WHERE projects.id=? AND kind=?', (project_id, kind)).fetchone()

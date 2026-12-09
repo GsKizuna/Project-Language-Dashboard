@@ -4,10 +4,12 @@ from __future__ import annotations
 # License, v. 2.0. If a copy of the MPL was not distributed with this
 # file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
+import json
 import os
 from collections import defaultdict
 from dataclasses import dataclass
 from datetime import datetime, timezone
+from functools import lru_cache
 from pathlib import Path
 
 ROOT_IGNORED_PREFIXES = ("『Aide』", "『Projet』")
@@ -53,6 +55,40 @@ IGNORED_DIR_NAMES = {
     ".pytest_cache",
     ".tox",
 }
+
+SCANNER_CONFIG_PATH = Path(__file__).resolve().parent / "dashboard-config.json"
+
+
+@lru_cache(maxsize=8)
+def _read_scanner_config(path: Path, mtime_ns: int, size: int) -> dict:
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+        section = data.get("scanner", {}) if isinstance(data, dict) else {}
+        return section if isinstance(section, dict) else {}
+    except (OSError, ValueError):
+        return {}
+
+
+def _scanner_config() -> dict:
+    try:
+        stat = SCANNER_CONFIG_PATH.stat()
+        return _read_scanner_config(SCANNER_CONFIG_PATH, stat.st_mtime_ns, stat.st_size)
+    except OSError:
+        return {}
+
+
+def _configured_names(key: str, defaults, config: dict) -> tuple[str, ...]:
+    values = config.get(key)
+    if isinstance(values, list) and all(isinstance(v, str) and v.strip() for v in values):
+        return tuple(values)
+    return tuple(defaults)
+
+
+def ignored_dir_names() -> set[str]:
+    return {name.casefold() for name in _configured_names(
+        "ignored_dir_names", IGNORED_DIR_NAMES, _scanner_config()
+    )}
+
 
 EXACT_FILENAMES = {
     "dockerfile": "Dockerfile",
@@ -598,13 +634,16 @@ class ProjectCandidate:
 
 def is_root_ignored(name: str) -> bool:
     folded = name.casefold()
+    config = _scanner_config()
+    names = _configured_names("root_ignored_names", ROOT_IGNORED_NAMES, config)
+    prefixes = _configured_names("root_ignored_prefixes", ROOT_IGNORED_PREFIXES, config)
 
-    if folded in {item.casefold() for item in ROOT_IGNORED_NAMES}:
+    if folded in ignored_dir_names() or folded in {item.casefold() for item in names}:
         return True
 
     return any(
         folded.startswith(prefix.casefold())
-        for prefix in ROOT_IGNORED_PREFIXES
+        for prefix in prefixes
     )
 
 
@@ -650,7 +689,7 @@ def scan_project(project_path: Path) -> dict:
     source_files = 0
     errors = 0
 
-    ignored_dir_names = {name.casefold() for name in IGNORED_DIR_NAMES}
+    excluded_dirs = ignored_dir_names()
 
     def onerror(_: OSError) -> None:
         nonlocal errors
@@ -664,7 +703,7 @@ def scan_project(project_path: Path) -> dict:
     ):
         dirs[:] = [
             d for d in dirs
-            if d.casefold() not in ignored_dir_names
+            if d.casefold() not in excluded_dirs
         ]
 
         current = Path(current_root)
