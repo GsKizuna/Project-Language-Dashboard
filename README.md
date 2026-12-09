@@ -3,7 +3,7 @@
 # Project Language Dashboard
 ### Tableau de bord local pour analyser les technologies utilisées dans vos projets
 
-Un dashboard **local, multilingue et autonome** qui détecte les projets présents sur un disque ou dans un dossier, analyse les langages et assets reconnus, conserve les résultats avec SQLite et surveille les changements en arrière-plan.
+Un dashboard **local, multilingue et autonome** qui détecte les projets présents sur plusieurs disques ou dans plusieurs dossiers, analyse les langages et assets reconnus, conserve les résultats avec SQLite et surveille les changements en arrière-plan.
 
 [![GitHub Release](https://img.shields.io/github/v/release/GsKizuna/Project-Language-Dashboard?style=for-the-badge&logo=github&color=7c3aed)](https://github.com/GsKizuna/Project-Language-Dashboard/releases/latest)
 [![Python](https://img.shields.io/badge/Python-3.10%2B-3776AB?style=for-the-badge&logo=python&logoColor=white)](https://www.python.org/)
@@ -23,7 +23,7 @@ Un dashboard **local, multilingue et autonome** qui détecte les projets présen
 
 **Project Language Dashboard** donne une vue d'ensemble rapide des technologies utilisées dans vos projets locaux.
 
-Chaque dossier situé directement dans la racine choisie est traité comme un projet. Le dashboard analyse les fichiers reconnus, calcule leur répartition selon leur taille, conserve les résultats dans SQLite et surveille ensuite les modifications afin de ne réanalyser que les projets concernés.
+Chaque dossier situé directement dans chaque source configurée est traité comme un projet. Le dashboard analyse les fichiers reconnus, calcule leur répartition selon leur taille, conserve les résultats dans SQLite et surveille ensuite les modifications afin de ne réanalyser que les projets concernés.
 
 Le projet fonctionne sous **Windows**, **Linux**, **macOS**, avec **Docker**, ou derrière **XAMPP / WAMP / Apache**.
 
@@ -70,6 +70,16 @@ Le projet fonctionne sous **Windows**, **Linux**, **macOS**, avec **Docker**, ou
 
 ---
 
+## Gestion des sources et des groupes
+
+- **Sources** : ajoutez, modifiez, activez, désactivez ou retirez plusieurs disques ou dossiers. L'enregistrement déclenche une analyse. Utilisez le filtre par source et lancez une analyse globale ou individuelle. Les sources accessibles et actives sont surveillées ; relancez une analyse après reconnexion d'un disque. Le cache des sources désactivées ou temporairement inaccessibles est conservé ; les sources désactivées ne sont pas affichées.
+- **Détection** : chaque sous-dossier direct est un projet. Un dossier ignoré par une source peut être ajouté comme source indépendante. Les chemins identifient les projets, ce qui permet les noms identiques sur différents disques et évite les doublons de chemin.
+- **Groupes** : ouvrez `/admin` pour créer, modifier ou supprimer des groupes, choisir leur couleur de fond et leur ordre, ou les masquer. Affectez des projets manuellement ou ajoutez plusieurs préfixes de **nom** (pas de chemin), sans distinction de casse. Un projet peut appartenir à plusieurs groupes ; les statistiques sont calculées par groupe et le compteur global ne compte chaque projet qu'une fois. Les projets sans groupe sont affichés séparément.
+- **Mise à niveau** : arrêtez le serveur, sauvegardez SQLite, remplacez les fichiers et redémarrez. La racine et les affectations existantes sont reprises automatiquement. Si le navigateur conserve une ancienne interface, videz son cache et forcez l'actualisation.
+- **Docker** : une seule source, définie par `PROJECTS_ROOT`, reste disponible ; la configuration des sources dans l'interface est désactivée. La page d'administration n'est pas un système d'authentification : ne publiez pas le service sur un réseau non fiable sans protection externe.
+
+---
+
 ## Modes d'utilisation
 
 | Mode | Adresse typique |
@@ -99,7 +109,7 @@ Ouvrir :
 http://127.0.0.1:5050/
 ```
 
-À la première utilisation, cliquer sur **Configurer le disque** puis sélectionner la racine contenant directement les dossiers de projets.
+À la première utilisation, cliquer sur **Configurer les sources** puis ajouter les disques ou dossiers contenant directement les projets.
 
 ---
 
@@ -172,7 +182,7 @@ docker compose up -d --build
 
 Puis ouvrir `http://localhost:5050/`.
 
-Dans Docker, `/projects` est défini par `PROJECTS_ROOT` et le bouton de configuration du disque est masqué.
+Dans Docker, `/projects` est défini par `PROJECTS_ROOT` et le bouton de configuration des sources est masqué.
 
 ---
 
@@ -291,7 +301,7 @@ Voir [`CONTRIBUTING.md`](./CONTRIBUTING.md).
 <div align="center">
 
 **Project Language Dashboard**  
-**Version 1.0.0**
+**Version 1.0.1**
 
 Copyright © Damien James Ramon · **MPL-2.0**
 

@@ -2,6 +2,32 @@
 
 All notable public releases of Project Language Dashboard are documented here.
 
+## 1.0.1 — 2026-12-09
+
+### Added
+
+- Local group administration at `/admin`: create, edit, delete, reorder and hide groups, with customizable category backgrounds.
+- Manual group membership and multiple case-insensitive project-name prefixes per group.
+- Multiple group memberships per project, collapsible groups, independent aggregate statistics and an unclassified section.
+- Multiple filesystem sources outside Docker: add, edit, enable, disable and remove drives or folders, filter by source, and scan globally or individually.
+- Monitoring for accessible enabled sources and retained cache for disabled or temporarily inaccessible sources.
+- Automatic compatibility with the previous root setting and SQLite migrations for group membership and project identity.
+- Regression tests for groups, group rendering and source database migrations.
+
+### Changed
+
+- Project identity uses unique paths rather than unique names, allowing identically named projects on separate drives.
+- Group membership supports multiple groups while the global project count remains unique.
+- Corrected locale path examples and improved group indicators, checkbox alignment and color input sizing.
+- Added asset URL version parameters to reduce stale browser resources.
+- Updated French, English, Spanish and German documentation for source and group management.
+
+### Limitations
+
+- Docker retains a single source via `PROJECTS_ROOT`.
+- Reconnected drives may require a rescan to restore monitoring.
+- The local administration page does not provide user authentication.
+
 ## 1.0.0 — 2026-09-21
 
 First public GitHub release.

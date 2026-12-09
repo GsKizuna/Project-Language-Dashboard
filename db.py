@@ -37,7 +37,7 @@ def init_db() -> None:
 
             CREATE TABLE IF NOT EXISTS projects (
                 id INTEGER PRIMARY KEY AUTOINCREMENT,
-                name TEXT NOT NULL UNIQUE,
+                name TEXT NOT NULL,
                 path TEXT NOT NULL UNIQUE,
                 total_bytes INTEGER NOT NULL DEFAULT 0,
                 source_files INTEGER NOT NULL DEFAULT 0,
@@ -59,6 +59,25 @@ def init_db() -> None:
                 "ALTER TABLE projects "
                 "ADD COLUMN unreal_assets_json TEXT NOT NULL DEFAULT '[]'"
             )
+
+        # Older databases restricted names globally; paths are the identity.
+        unique_name = any(
+            row['unique'] and [c['name'] for c in conn.execute(
+                'PRAGMA index_info(' + '"' + row['name'].replace('"', '""') + '"' + ')')]==['name']
+            for row in conn.execute('PRAGMA index_list(projects)')
+        )
+        if unique_name:
+            conn.execute('BEGIN IMMEDIATE') if not conn.in_transaction else None
+            conn.execute("CREATE TABLE projects_new (id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT NOT NULL, path TEXT NOT NULL UNIQUE, total_bytes INTEGER NOT NULL DEFAULT 0, source_files INTEGER NOT NULL DEFAULT 0, languages_json TEXT NOT NULL DEFAULT '[]', unreal_assets_json TEXT NOT NULL DEFAULT '[]', last_scanned_at TEXT, scan_error TEXT)")
+            fields = 'id,name,path,total_bytes,source_files,languages_json,unreal_assets_json,last_scanned_at,scan_error'
+            conn.execute(f'INSERT INTO projects_new ({fields}) SELECT {fields} FROM projects')
+            conn.execute('DROP TABLE projects')
+            conn.execute('ALTER TABLE projects_new RENAME TO projects')
+
+
+def delete_paths(paths):
+    with _lock, _connect() as conn:
+        conn.executemany('DELETE FROM projects WHERE path=?', [(p,) for p in paths])
 
 
 def get_setting(key: str, default: str | None = None) -> str | None:

@@ -10,7 +10,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Project Language Dashboard</title>
-  <link rel="stylesheet" href="/static/app.css">
+  <link rel="stylesheet" href="/static/app.css?v=1.0.1-sources1">
 </head>
 <body>
   <header class="topbar">
@@ -40,6 +40,7 @@
         <span data-i18n="languageLabel"></span>
         <select id="languageSelect" aria-label="Language"></select>
       </label>
+      <a href="/admin" class="button secondary" data-i18n="groupsAdmin">Administration</a>
       <button id="settingsBtn" class="button secondary hidden" data-i18n="configureDisk"></button>
       <button id="rescanBtn" class="button" data-i18n="rescan"></button>
     </div>
@@ -75,6 +76,7 @@
 
     <section class="toolbar">
       <input id="searchInput" type="search" placeholder="" data-i18n-placeholder="searchPlaceholder">
+      <select id="sourceFilter" aria-label="Sources"></select>
       <select id="sortSelect">
         <option value="name" data-i18n="sortName"></option>
         <option value="size" data-i18n="sortSize"></option>
@@ -103,13 +105,8 @@
       <h2 data-i18n="configureRoot"></h2>
       <p data-i18n="configureRootHelp"></p>
 
-      <label>
-        <span data-i18n="pathLabel"></span>
-        <input id="rootInput" name="rootPath" placeholder="D:\" autocomplete="off" required>
-      </label>
-
-      <p class="hint" data-i18n="pathExamples"></p>
-
+      <div id="sourceRows"></div>
+      <button type="button" class="button secondary" id="addSource" data-i18n="addSource"></button>
       <p id="settingsError" class="error hidden"></p>
 
       <div class="dialog-actions">
@@ -141,6 +138,8 @@
     </div>
   </footer>
 
-  <script src="/static/app.js"></script>
+  <script src="/static/groups.js"></script>
+<script src="/static/app.js?v=1.0.1-sources1"></script>
+
 </body>
 </html>

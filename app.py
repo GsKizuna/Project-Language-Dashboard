@@ -114,7 +114,7 @@ def dashboard_public_config() -> dict:
 
 db.init_db()
 
-watcher = RootWatcher()
+watchers = {}
 scan_lock = threading.RLock()
 project_locks: dict[str, threading.Lock] = {}
 project_locks_guard = threading.Lock()
@@ -216,19 +216,6 @@ def configure_logging() -> Path | None:
     return log_file
 
 
-def current_root() -> Path | None:
-    # Docker must always use its bind-mounted root, even if SQLite contains an
-    # old path saved by a previous non-Docker run.
-    docker_root = os.environ.get("PROJECTS_ROOT")
-    if docker_root:
-        return Path(docker_root)
-
-    value = db.get_setting("root_path")
-    if not value:
-        return None
-    return Path(value)
-
-
 def normalized_path(path: Path) -> str:
     try:
         return str(path.resolve())
@@ -236,133 +223,116 @@ def normalized_path(path: Path) -> str:
         return str(path.absolute())
 
 
-def get_project_lock(path: Path) -> threading.Lock:
-    key = normalized_path(path)
-    with project_locks_guard:
-        return project_locks.setdefault(key, threading.Lock())
+def sources():
+    docker = os.environ.get("PROJECTS_ROOT")
+    if docker:
+        return [{"path": normalized_path(Path(docker)), "enabled": True}]
+    raw = db.get_setting("sources_json")
+    if raw is None:
+        old = db.get_setting("root_path")
+        return [{"path": normalized_path(Path(old)), "enabled": True}] if old else []
+    return json.loads(raw)
 
 
-def update_single_project(project_path: Path) -> None:
-    root = current_root()
-    if not root:
-        return
-
-    try:
-        rel = project_path.relative_to(root)
-    except ValueError:
-        return
-
-    if not rel.parts:
-        return
-
-    canonical_project = root / rel.parts[0]
-
-    if is_root_ignored(canonical_project.name):
-        return
-
-    if not canonical_project.exists() or not canonical_project.is_dir():
-        refresh_all_async()
-        return
-
-    lock = get_project_lock(canonical_project)
-    if not lock.acquire(blocking=False):
-        return
-
-    try:
-        result = scan_project(canonical_project)
-        db.upsert_project(
-            name=canonical_project.name,
-            path=normalized_path(canonical_project),
-            **result,
-        )
-    finally:
-        lock.release()
+def owns(root, path):
+    return os.path.normcase(normalized_path(Path(path).parent)) == os.path.normcase(normalized_path(Path(root)))
 
 
-def start_watcher(root: Path) -> None:
-    try:
-        watcher.start(root, lambda p: threading.Thread(
-            target=update_single_project,
-            args=(p,),
-            daemon=True,
-        ).start())
-    except Exception as exc:
-        status["last_error"] = f"Watcher : {exc}"
-        logging.getLogger(__name__).exception("Watcher startup failed")
+def project_sources(project, configured=None):
+    return [x["path"] for x in (sources() if configured is None else configured)
+            if x["enabled"] and owns(x["path"], project["path"])]
 
 
-def refresh_all() -> None:
-    root = current_root()
-    if not root:
-        return
+def visible_projects():
+    configured = sources()
+    return [dict(p, sources=matches) for p in db.get_projects()
+            if (matches := project_sources(p, configured))]
 
-    with scan_lock:
-        status["scanning"] = True
-        status["scan_done"] = 0
-        status["scan_total"] = 0
-        status["ignored"] = []
-        status["last_error"] = None
 
+def stop_watchers():
+    for watcher in list(watchers.values()):
+        watcher.stop()
+    watchers.clear()
+
+
+def sync_watchers():
+    active = {x["path"] for x in sources() if x["enabled"] and Path(x["path"]).is_dir()}
+    for path in list(watchers):
+        if path not in active or not watchers[path].active:
+            watchers.pop(path).stop()
+    for path in active - watchers.keys():
         try:
-            projects, ignored = list_projects(root)
-            status["ignored"] = ignored
-            status["scan_total"] = len(projects)
+            watcher = RootWatcher()
+            watcher.start(Path(path), lambda p: threading.Thread(target=update_single_project, args=(p,), daemon=True).start())
+            watchers[path] = watcher
+        except Exception:
+            logging.getLogger(__name__).exception("Watcher startup failed: %s", path)
 
-            existing_paths = {normalized_path(p.path) for p in projects}
-            db.delete_missing_projects(existing_paths)
 
-            # Deux workers évitent de saturer un disque dur mécanique tout en
-            # accélérant les scans sur SSD.
-            max_workers = min(2, max(1, os.cpu_count() or 1))
+def update_single_project(project_path):
+    with scan_lock:
+        path = normalized_path(project_path)
+        if not project_sources({"path": path}) or is_root_ignored(project_path.name):
+            return
+        if not project_path.is_dir():
+            if project_path.parent.is_dir():
+                db.delete_paths([path])
+            return
+        db.upsert_project(name=project_path.name, path=path, **scan_project(project_path))
 
-            with ThreadPoolExecutor(max_workers=max_workers) as pool:
-                futures = {
-                    pool.submit(scan_project, candidate.path): candidate
-                    for candidate in projects
-                }
 
+def refresh_all(only=None):
+    with scan_lock:
+        status.update(scanning=True, scan_done=0, scan_total=0, ignored=[], last_error=None)
+        try:
+            configured = [x for x in sources() if x["enabled"]]
+            candidates = {}
+            successful = set()
+            for source in configured:
+                root = source["path"]
+                if only is not None and root != only:
+                    continue
+                try:
+                    projects, ignored = list_projects(Path(root))
+                except OSError as exc:
+                    status["last_error"] = str(exc)
+                    continue
+                successful.add(root)
+                status["ignored"].extend(str(Path(root) / name) for name in ignored)
+                for candidate in projects:
+                    candidates[normalized_path(candidate.path)] = candidate
+            status["scan_total"] = len(candidates)
+            # Never purge cache belonging to inaccessible or disabled roots.
+            db.delete_paths([p["path"] for p in db.get_projects()
+                             if any(owns(r, p["path"]) for r in successful)
+                             and normalized_path(Path(p["path"])) not in candidates])
+            with ThreadPoolExecutor(max_workers=2) as pool:
+                futures = {pool.submit(scan_project, c.path): (path, c) for path,c in candidates.items()}
                 for future in as_completed(futures):
-                    candidate = futures[future]
+                    path, candidate = futures[future]
                     try:
-                        result = future.result()
-                        db.upsert_project(
-                            name=candidate.name,
-                            path=normalized_path(candidate.path),
-                            **result,
-                        )
+                        db.upsert_project(name=candidate.name, path=path, **future.result())
                     except Exception as exc:
-                        logging.getLogger(__name__).exception(
-                            "Project scan failed: %s", candidate.name
-                        )
-                        db.upsert_project(
-                            name=candidate.name,
-                            path=normalized_path(candidate.path),
-                            total_bytes=0,
-                            source_files=0,
-                            languages=[],
-                            unreal_assets=[],
-                            last_scanned_at="",
-                            scan_error=str(exc),
-                        )
+                        status["last_error"] = str(exc)
+                        logging.getLogger(__name__).exception("Scan failed: %s", path)
                     finally:
                         status["scan_done"] += 1
-
-            start_watcher(root)
-
-        except Exception as exc:
-            status["last_error"] = str(exc)
-            logging.getLogger(__name__).exception("Full scan failed")
+            sync_watchers()
         finally:
             status["scanning"] = False
 
 
-def refresh_all_async() -> bool:
-    if status["scanning"]:
+def refresh_all_async(only=None):
+    if not scan_lock.acquire(blocking=False):
         return False
-
-    thread = threading.Thread(target=refresh_all, daemon=True)
-    thread.start()
-    return True
+    try:
+        if status["scanning"]:
+            return False
+        status["scanning"] = True
+        threading.Thread(target=refresh_all, args=(only,), daemon=True).start()
+        return True
+    finally:
+        scan_lock.release()
 
 
 @app.get("/")
@@ -372,6 +342,10 @@ def index():
         footer=dashboard_public_config()["footer"],
         current_version=read_local_version(VERSION_PATH),
     )
+
+
+from project_groups import register_groups
+register_groups(app)
 
 
 @app.get("/api/languages")
@@ -403,21 +377,17 @@ def api_version():
 
 @app.get("/api/status")
 def api_status():
-    root = current_root()
+    configured = sources()
     payload = dict(status)
-    payload.update(
-        {
-            "root_path": str(root) if root else None,
-            "watcher_active": watcher.active,
-            "docker_mode": is_docker_mode(),
-        }
-    )
+    payload.update(root_path=", ".join(x["path"] for x in configured if x["enabled"]) or None,
+                   sources=[dict(x, available=Path(x["path"]).is_dir(), watching=bool(watchers.get(x["path"]) and watchers[x["path"]].active)) for x in configured],
+                   watcher_active=any(w.active for w in list(watchers.values())), docker_mode=is_docker_mode())
     return jsonify(payload)
 
 
 @app.get("/api/projects")
 def api_projects():
-    return jsonify(db.get_projects())
+    return jsonify(visible_projects())
 
 
 @app.get("/api/ignored")
@@ -425,40 +395,39 @@ def api_ignored():
     return jsonify(status["ignored"])
 
 
-@app.post("/api/settings/root")
-def api_set_root():
+@app.post("/api/settings/sources")
+def api_set_sources():
     if is_docker_mode():
-        return jsonify({
-            "error_code": "rootManagedByDocker",
-            "error": "La racine est gérée par Docker via PROJECTS_ROOT."
-        }), 403
-
-    payload = request.get_json(silent=True) or {}
-    raw = str(payload.get("rootPath", "")).strip()
-
-    if not raw:
-        return jsonify({"error_code": "pathRequired", "error": "Le chemin racine est obligatoire."}), 400
-
-    root = Path(raw).expanduser()
-
-    if not root.exists():
-        return jsonify({"error_code": "pathNotFound", "error": "Ce chemin n'existe pas."}), 400
-    if not root.is_dir():
-        return jsonify({"error_code": "pathMustBeFolder", "error": "Le chemin doit être un dossier ou un disque."}), 400
-
-    watcher.stop()
-    db.set_setting("root_path", normalized_path(root))
-    db.clear_projects()
-    status["ignored"] = []
+        return jsonify(error_code="rootManagedByDocker"), 403
+    payload = request.get_json(silent=True)
+    if not isinstance(payload, dict) or not isinstance(payload.get("sources"), list):
+        return jsonify(error_code="pathRequired"), 400
+    if status["scanning"]:
+        return jsonify(error_code="scanBusy"), 409
+    old = {x["path"] for x in sources()}
+    result = []
+    seen = set()
+    for entry in payload["sources"]:
+        if not isinstance(entry, dict) or not isinstance(entry.get("path"), str) or not entry["path"].strip():
+            return jsonify(error_code="pathRequired"), 400
+        path = normalized_path(Path(entry["path"].strip()).expanduser())
+        if path not in old and not Path(path).is_dir():
+            return jsonify(error_code="pathNotFound"), 400
+        if os.path.normcase(path) not in seen:
+            seen.add(os.path.normcase(path))
+            result.append({"path": path, "enabled": entry.get("enabled", True) is True})
+    db.set_setting("sources_json", json.dumps(result, ensure_ascii=False))
     refresh_all_async()
-
-    return jsonify({"ok": True, "rootPath": normalized_path(root)})
+    return jsonify(ok=True)
 
 
 @app.post("/api/rescan")
 def api_rescan():
-    started = refresh_all_async()
-    return jsonify({"ok": True, "started": started})
+    payload = request.get_json(silent=True) or {}
+    only = payload.get("source")
+    if only is not None and only not in {x["path"] for x in sources() if x["enabled"]}:
+        return jsonify(error_code="pathNotFound"), 400
+    return jsonify(ok=True, started=refresh_all_async(only))
 
 
 @app.post("/api/projects/<int:project_id>/rescan")
@@ -472,17 +441,14 @@ def api_project_rescan(project_id: int):
     return jsonify({"ok": True})
 
 
-def bootstrap() -> None:
-    root = current_root()
-    if root and root.exists() and root.is_dir():
-        # Le cache reste immédiatement disponible dans l'interface pendant
-        # qu'un rafraîchissement automatique vérifie les projets.
+def bootstrap():
+    if sources():
         refresh_all_async()
 
 
 @atexit.register
-def shutdown() -> None:
-    watcher.stop()
+def shutdown():
+    stop_watchers()
 
 
 if __name__ == "__main__":

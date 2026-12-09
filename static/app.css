@@ -739,3 +739,26 @@ dialog label {
 .footer-separator[hidden] {
   display: none !important;
 }
+
+/* Group statistics: wrap without overlapping adjacent rows. */
+.group-distribution { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0 14px; align-items: center; }
+.group-distribution .chip { display: inline-flex; align-items: center; line-height: 1.4; max-width: 100%; overflow-wrap: anywhere; }
+
+/* Full category frame, with a tinted background and unchanged project cards. */
+.project-group {
+  grid-column: 1 / -1;
+  border: 1px solid var(--group-color, #6f42c1);
+  border-radius: 12px;
+  padding: 12px;
+  background: #241840;
+  background: color-mix(in srgb, var(--group-color, #6f42c1) 24%, #171125);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--group-color, #6f42c1) 25%, transparent);
+  min-width: 0;
+}
+
+.source-row {display:flex; flex-wrap:wrap; align-items:center; gap:.5rem; margin:.6rem 0;}
+.source-row input[type=checkbox] {width:1.15rem; flex:none;}
+.source-row input[type=text] {flex:1 1 14rem; min-width:0;}
+.source-row small {flex-basis:100%;}
+#settingsDialog {width:min(95vw,850px);}
+#rootPath {overflow-wrap:anywhere;}

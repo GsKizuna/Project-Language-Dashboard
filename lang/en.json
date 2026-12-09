@@ -10,7 +10,7 @@
     "title": "Project Language Dashboard",
     "subtitle": "Local analysis, SQLite cache and automatic updates.",
     "languageLabel": "Language",
-    "configureDisk": "Configure drive",
+    "configureDisk": "Configure sources",
     "rescan": "Rescan",
     "root": "Root",
     "projects": "Projects",
@@ -26,10 +26,10 @@
     "noProjectsText": "The projects folder is not available yet.",
     "ignoredRootFolders": "Ignored root folders",
     "activeRules": "Active rules: 『Aide』*, 『Projet』*, $RECYCLE.BIN, System Volume Information, .github and .github-private.",
-    "configureRoot": "Configure root",
-    "configureRootHelp": "Enter the drive or folder that directly contains the project folders.",
+    "configureRoot": "Project sources",
+    "configureRootHelp": "Add, edit or disable disks and folders.",
     "pathLabel": "Path",
-    "pathExamples": "Examples: D:\\\\, E:\\\\MyProjects, /Volumes/Projects.",
+    "pathExamples": "Examples: D:\\, E:\\MyProjects, /Volumes/Projects.",
     "cancel": "Cancel",
     "saveAndScan": "Save and scan",
     "notConfigured": "Not configured",
@@ -72,6 +72,14 @@
     "versionRefreshButton": "Check",
     "versionRefreshRunning": "Checking…",
     "versionRefreshTitle": "Force an update check now",
-    "versionRefreshDisabled": "Update checking is disabled"
+    "versionRefreshDisabled": "Update checking is disabled",
+    "groupsAdmin": "Administration",
+    "addSource": "Add source",
+    "removeSource": "Remove",
+    "scanSource": "Scan",
+    "allSources": "All sources",
+    "sourceOffline": "Source unavailable (cache retained)",
+    "sourceEnabled": "Source enabled",
+    "scanBusy": "Scan in progress, retry."
   }
 }

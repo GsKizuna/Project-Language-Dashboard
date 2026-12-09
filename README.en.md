@@ -23,7 +23,7 @@ A **local, multilingual and self-contained** dashboard that discovers projects o
 
 **Project Language Dashboard** provides a quick overview of the technologies used across local projects.
 
-Each first-level directory under the selected root is treated as a project. Recognized files are analyzed, percentages are computed from their byte sizes, results are cached in SQLite, and filesystem changes trigger project-level rescans.
+Each first-level directory under each configured source is treated as a project. Recognized files are analyzed, percentages are computed from their byte sizes, results are cached in SQLite, and filesystem changes trigger project-level rescans.
 
 The project supports **Windows**, **Linux**, **macOS**, **Docker**, and **XAMPP / WAMP / Apache** reverse-proxy setups.
 
@@ -70,6 +70,16 @@ The project supports **Windows**, **Linux**, **macOS**, **Docker**, and **XAMPP 
 
 ---
 
+## Source and group management
+
+- **Sources:** add, edit, enable, disable or remove multiple drives or folders. Saving triggers a scan. Filter projects by source and run a global or individual scan. Accessible enabled sources are monitored; rescan after reconnecting a drive. Disabled or temporarily unavailable source caches are retained; disabled sources are not displayed.
+- **Discovery:** each direct child directory is a project. A folder ignored by one source can be added as a separate source. Paths identify projects, allowing identical names on different drives and avoiding duplicate paths.
+- **Groups:** open `/admin` to create, edit or delete groups, set background colors and display order, or hide groups. Assign projects manually or add multiple case-insensitive **name** prefixes (not paths). Projects may belong to multiple groups; statistics are computed per group and the global count counts each project once. Unclassified projects are displayed separately.
+- **Upgrade:** stop the server, back up SQLite, replace files and restart. Existing root configuration and group assignments are carried forward automatically. If the browser retains an old interface, clear its cache and hard reload.
+- **Docker:** a single source configured through `PROJECTS_ROOT` remains supported; source configuration is disabled in the UI. The administration page is not an authentication system: do not expose the service to untrusted networks without external protection.
+
+---
+
 ## Running modes
 
 | Mode | Typical address |
@@ -99,7 +109,7 @@ Open:
 http://127.0.0.1:5050/
 ```
 
-On first use, click **Configure drive** and select the root containing your project directories.
+On first use, click **Configure sources** and add drives or folders directly containing your projects.
 
 ---
 
@@ -172,7 +182,7 @@ docker compose up -d --build
 
 Open `http://localhost:5050/`.
 
-Inside Docker, `/projects` is controlled by `PROJECTS_ROOT`, and the drive-configuration button is hidden.
+Inside Docker, `/projects` is controlled by `PROJECTS_ROOT`, and the source-configuration button is hidden.
 
 ---
 
@@ -291,7 +301,7 @@ See [`CONTRIBUTING.md`](./CONTRIBUTING.md).
 <div align="center">
 
 **Project Language Dashboard**  
-**Version 1.0.0**
+**Version 1.0.1**
 
 Copyright © Damien James Ramon · **MPL-2.0**
 

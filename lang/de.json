@@ -10,7 +10,7 @@
     "title": "Project Language Dashboard",
     "subtitle": "Lokale Analyse, SQLite-Cache und automatische Aktualisierung.",
     "languageLabel": "Sprache",
-    "configureDisk": "Laufwerk konfigurieren",
+    "configureDisk": "Quellen konfigurieren",
     "rescan": "Neu analysieren",
     "root": "Stammordner",
     "projects": "Projekte",
@@ -26,10 +26,10 @@
     "noProjectsText": "Der Projektordner ist noch nicht verfügbar.",
     "ignoredRootFolders": "Ignorierte Stammordner",
     "activeRules": "Aktive Regeln: 『Aide』*, 『Projet』*, $RECYCLE.BIN, System Volume Information, .github und .github-private.",
-    "configureRoot": "Stammordner konfigurieren",
-    "configureRootHelp": "Gib das Laufwerk oder den Ordner an, der die Projektordner direkt enthält.",
+    "configureRoot": "Projektquellen",
+    "configureRootHelp": "Laufwerke und Ordner hinzufügen, bearbeiten oder deaktivieren.",
     "pathLabel": "Pfad",
-    "pathExamples": "Beispiele: D:\\\\, E:\\\\MeineProjekte, /Volumes/Projekte.",
+    "pathExamples": "Beispiele: D:\\, E:\\MeineProjekte, /Volumes/Projekte.",
     "cancel": "Abbrechen",
     "saveAndScan": "Speichern und analysieren",
     "notConfigured": "Nicht konfiguriert",
@@ -72,6 +72,14 @@
     "versionRefreshButton": "Prüfen",
     "versionRefreshRunning": "Prüfung…",
     "versionRefreshTitle": "Update-Prüfung jetzt erzwingen",
-    "versionRefreshDisabled": "Die Update-Prüfung ist deaktiviert"
+    "versionRefreshDisabled": "Die Update-Prüfung ist deaktiviert",
+    "groupsAdmin": "Verwaltung",
+    "addSource": "Quelle hinzufügen",
+    "removeSource": "Entfernen",
+    "scanSource": "Scannen",
+    "allSources": "Alle Quellen",
+    "sourceOffline": "Quelle nicht verfügbar (Cache bleibt erhalten)",
+    "sourceEnabled": "Quelle aktiviert",
+    "scanBusy": "Scan läuft. Erneut versuchen."
   }
 }

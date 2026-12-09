@@ -10,7 +10,7 @@
     "title": "Project Language Dashboard",
     "subtitle": "Análisis local, caché SQLite y actualizaciones automáticas.",
     "languageLabel": "Idioma",
-    "configureDisk": "Configurar unidad",
+    "configureDisk": "Configurar fuentes",
     "rescan": "Volver a analizar",
     "root": "Raíz",
     "projects": "Proyectos",
@@ -26,10 +26,10 @@
     "noProjectsText": "La carpeta de proyectos aún no está disponible.",
     "ignoredRootFolders": "Carpetas raíz ignoradas",
     "activeRules": "Reglas activas: 『Aide』*, 『Projet』*, $RECYCLE.BIN, System Volume Information, .github y .github-private.",
-    "configureRoot": "Configurar raíz",
-    "configureRootHelp": "Indica la unidad o carpeta que contiene directamente las carpetas de proyectos.",
+    "configureRoot": "Fuentes de proyectos",
+    "configureRootHelp": "Añade, edita o desactiva discos y carpetas.",
     "pathLabel": "Ruta",
-    "pathExamples": "Ejemplos: D:\\\\, E:\\\\MisProyectos, /Volumes/Proyectos.",
+    "pathExamples": "Ejemplos: D:\\, E:\\MisProyectos, /Volumes/Proyectos.",
     "cancel": "Cancelar",
     "saveAndScan": "Guardar y analizar",
     "notConfigured": "No configurada",
@@ -72,6 +72,14 @@
     "versionRefreshButton": "Comprobar",
     "versionRefreshRunning": "Comprobando…",
     "versionRefreshTitle": "Forzar ahora la comprobación de actualizaciones",
-    "versionRefreshDisabled": "La comprobación de actualizaciones está desactivada"
+    "versionRefreshDisabled": "La comprobación de actualizaciones está desactivada",
+    "groupsAdmin": "Administración",
+    "addSource": "Añadir fuente",
+    "removeSource": "Quitar",
+    "scanSource": "Analizar",
+    "allSources": "Todas las fuentes",
+    "sourceOffline": "Fuente no disponible (caché conservada)",
+    "sourceEnabled": "Fuente activa",
+    "scanBusy": "Análisis en curso. Inténtalo de nuevo."
   }
 }

@@ -10,7 +10,7 @@
     "title": "Project Language Dashboard",
     "subtitle": "Analyse locale, cache SQLite et mise à jour automatique.",
     "languageLabel": "Langue",
-    "configureDisk": "Configurer le disque",
+    "configureDisk": "Configurer les sources",
     "rescan": "Réanalyser",
     "root": "Racine",
     "projects": "Projets",
@@ -26,10 +26,10 @@
     "noProjectsText": "Le dossier de projets n’est pas encore disponible.",
     "ignoredRootFolders": "Dossiers racine ignorés",
     "activeRules": "Règles actives : 『Aide』*, 『Projet』*, $RECYCLE.BIN, System Volume Information, .github et .github-private.",
-    "configureRoot": "Configurer la racine",
-    "configureRootHelp": "Indique le disque ou dossier contenant directement les dossiers de projets.",
+    "configureRoot": "Sources de projets",
+    "configureRootHelp": "Ajoutez, modifiez ou désactivez vos disques et dossiers.",
     "pathLabel": "Chemin",
-    "pathExamples": "Exemples : D:\\\\, E:\\\\MesProjets, /Volumes/Projets.",
+    "pathExamples": "Exemples : D:\\, E:\\MesProjets, /Volumes/Projets.",
     "cancel": "Annuler",
     "saveAndScan": "Enregistrer et scanner",
     "notConfigured": "Non configurée",
@@ -72,6 +72,14 @@
     "versionRefreshButton": "Vérifier",
     "versionRefreshRunning": "Vérification…",
     "versionRefreshTitle": "Forcer la vérification des mises à jour",
-    "versionRefreshDisabled": "La vérification des mises à jour est désactivée"
+    "versionRefreshDisabled": "La vérification des mises à jour est désactivée",
+    "groupsAdmin": "Administration",
+    "addSource": "Ajouter une source",
+    "removeSource": "Retirer",
+    "scanSource": "Analyser",
+    "allSources": "Toutes les sources",
+    "sourceOffline": "Source inaccessible (cache conservé)",
+    "sourceEnabled": "Source activée",
+    "scanBusy": "Analyse en cours, réessayez."
   }
 }

@@ -517,6 +517,8 @@ function escapeHtml(value) {
 function filteredProjects() {
   const query = els.searchInput.value.trim().toLocaleLowerCase(currentLocale);
   let items = [...state.projects];
+  const source = $("sourceFilter").value;
+  if (source) items = items.filter(p => (p.sources || []).includes(source));
 
   if (query) {
     items = items.filter((project) => {
@@ -553,7 +555,7 @@ function renderProjects() {
   const projects = filteredProjects();
 
   els.projectCount.textContent = String(state.projects.length);
-  els.projectGrid.innerHTML = projects.map((project) => {
+  const renderCard = (project) => {
     const languageRows = (project.languages || []).slice(0, 12).map((lang) => {
       const color = languageColor(lang.name);
       return `
@@ -627,7 +629,8 @@ function renderProjects() {
         ${project.scan_error ? `<p class="warning">${escapeHtml(project.scan_error)}</p>` : ""}
       </article>
     `;
-  }).join("");
+  };
+  els.projectGrid.innerHTML = window.renderProjectGroups(projects, renderCard);
 
   document.querySelectorAll("[data-rescan]").forEach((button) => {
     button.addEventListener("click", async () => {
@@ -690,51 +693,68 @@ function renderStatus() {
 }
 
 async function loadData() {
-  const [statusResponse, projectsResponse] = await Promise.all([
+  const [statusResponse, projectsResponse, groups] = await Promise.all([
     fetch("/api/status"),
     fetch("/api/projects"),
+    fetch("/api/groups").then(r => { if (!r.ok) throw new Error("Groups unavailable"); return r.json(); }),
   ]);
 
+  window.projectGroups = groups;
   state.status = await statusResponse.json();
   state.projects = await projectsResponse.json();
 
+  const filter = $("sourceFilter");
+  const selected = filter.value;
+  filter.replaceChildren(new Option(t("allSources"), ""), ...(state.status.sources || []).filter(x => x.enabled).map(x => new Option(x.path, x.path)));
+  filter.value = [...filter.options].some(o => o.value === selected) ? selected : "";
   renderStatus();
   renderProjects();
 }
 
+function addSourceRow(source = {path: "", enabled: true}) {
+  const row = document.createElement("div");
+  row.className = "source-row";
+  const enabled = document.createElement("input");
+  enabled.type = "checkbox"; enabled.checked = source.enabled; enabled.setAttribute("aria-label", t("sourceEnabled"));
+  const path = document.createElement("input");
+  path.type = "text"; path.value = source.path; path.required = true; path.placeholder = "D:/"; path.setAttribute("aria-label", t("pathLabel"));
+  const remove = document.createElement("button");
+  remove.type = "button"; remove.className = "button secondary"; remove.textContent = t("removeSource"); remove.onclick = () => row.remove();
+  const scan = document.createElement("button");
+  scan.type = "button"; scan.className = "button secondary"; scan.textContent = t("scanSource");
+  scan.disabled = !source.path || !source.enabled;
+  scan.onclick = async () => {
+    const r = await fetch("/api/rescan", {method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({source:source.path})});
+    const data = await r.json();
+    if (!r.ok || !data.started) { els.settingsError.textContent = t(data.error_code || "scanBusy"); els.settingsError.classList.remove("hidden"); }
+    else { els.settingsDialog.close(); await loadData(); }
+  };
+  const info = document.createElement("small");
+  info.textContent = source.path ? (source.available === false ? t("sourceOffline") : source.watching ? t("active") : t("inactive")) : "";
+  row.append(enabled,path,remove,scan,info); $("sourceRows").append(row);
+}
 function openSettings() {
   if (state.status?.docker_mode) return;
-  els.rootInput.value = state.status?.root_path || "";
+  $("sourceRows").replaceChildren();
+  (state.status?.sources || []).forEach(addSourceRow);
   els.settingsError.classList.add("hidden");
-  els.settingsError.textContent = "";
   els.settingsDialog.showModal();
-  setTimeout(() => els.rootInput.focus(), 0);
 }
-
+$("addSource").onclick = () => addSourceRow();
+$("sourceFilter").onchange = renderProjects;
 els.settingsBtn.addEventListener("click", openSettings);
 els.emptySettingsBtn.addEventListener("click", openSettings);
 els.cancelSettings.addEventListener("click", () => els.settingsDialog.close());
-
-els.settingsForm.addEventListener("submit", async (event) => {
+els.settingsForm.addEventListener("submit", async event => {
   event.preventDefault();
   els.settingsError.classList.add("hidden");
-
-  const response = await fetch("/api/settings/root", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ rootPath: els.rootInput.value.trim() }),
-  });
-
-  const result = await response.json();
-
-  if (!response.ok) {
-    els.settingsError.textContent = t(result.error_code || "unknownError");
-    els.settingsError.classList.remove("hidden");
-    return;
-  }
-
-  els.settingsDialog.close();
-  await loadData();
+  const sources = [...$("sourceRows").children].map(row => ({path:row.children[1].value.trim(), enabled:row.children[0].checked}));
+  try {
+    const response = await fetch("/api/settings/sources", {method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({sources})});
+    const result = await response.json();
+    if (!response.ok) throw new Error(result.error_code || "unknownError");
+    els.settingsDialog.close(); await loadData();
+  } catch (error) { els.settingsError.textContent = t(error.message); els.settingsError.classList.remove("hidden"); }
 });
 
 els.rescanBtn.addEventListener("click", async () => {

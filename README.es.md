@@ -23,7 +23,7 @@ Un dashboard **local, multilingüe y autónomo** que detecta proyectos en un dis
 
 **Project Language Dashboard** ofrece una vista rápida de las tecnologías utilizadas en proyectos locales.
 
-Cada carpeta situada directamente en la raíz seleccionada se considera un proyecto. El dashboard analiza los archivos reconocidos, calcula los porcentajes según su tamaño en bytes, guarda los resultados en SQLite y vuelve a analizar solamente los proyectos afectados por cambios.
+Cada carpeta situada directamente en cada fuente configurada se considera un proyecto. El dashboard analiza los archivos reconocidos, calcula los porcentajes según su tamaño en bytes, guarda los resultados en SQLite y vuelve a analizar solamente los proyectos afectados por cambios.
 
 El proyecto funciona en **Windows**, **Linux**, **macOS**, con **Docker** y detrás de **XAMPP / WAMP / Apache**.
 
@@ -70,6 +70,16 @@ El proyecto funciona en **Windows**, **Linux**, **macOS**, con **Docker** y detr
 
 ---
 
+## Gestión de fuentes y grupos
+
+- **Fuentes:** añade, edita, activa, desactiva o elimina varias unidades o carpetas. Guardar inicia un análisis. Filtra por fuente y ejecuta análisis globales o individuales. Se vigilan las fuentes activas accesibles; vuelve a analizar tras reconectar una unidad. Se conserva la caché de fuentes desactivadas o temporalmente inaccesibles; las desactivadas no se muestran.
+- **Detección:** cada subcarpeta directa es un proyecto. Una carpeta ignorada por una fuente puede añadirse como fuente independiente. Las rutas identifican los proyectos, permiten nombres iguales en distintas unidades y evitan duplicar rutas.
+- **Grupos:** abre `/admin` para crear, editar o eliminar grupos, configurar el color de fondo y el orden u ocultarlos. Asigna proyectos manualmente o añade varios prefijos de **nombre** (no rutas), sin distinguir mayúsculas. Un proyecto puede pertenecer a varios grupos; las estadísticas son independientes y el contador global cuenta cada proyecto una sola vez. Los proyectos sin grupo se muestran aparte.
+- **Actualización:** detén el servidor, guarda una copia de SQLite, sustituye los archivos y reinicia. La raíz y las asignaciones existentes se conservan automáticamente. Si el navegador mantiene una interfaz anterior, borra la caché y fuerza la recarga.
+- **Docker:** admite una única fuente definida por `PROJECTS_ROOT`; la configuración de fuentes está deshabilitada en la interfaz. La administración no es un sistema de autenticación: no expongas el servicio a redes no fiables sin protección externa.
+
+---
+
 ## Modos de ejecución
 
 | Modo | Dirección típica |
@@ -99,7 +109,7 @@ Abrir:
 http://127.0.0.1:5050/
 ```
 
-En el primer uso, pulsa **Configurar unidad** y selecciona la raíz que contiene directamente las carpetas de proyectos.
+En el primer uso, pulsa **Configurar fuentes** y añade las unidades o carpetas que contienen directamente los proyectos.
 
 ---
 
@@ -277,7 +287,7 @@ Consulta [`CONTRIBUTING.md`](./CONTRIBUTING.md).
 <div align="center">
 
 **Project Language Dashboard**  
-**Version 1.0.0**
+**Version 1.0.1**
 
 Copyright © Damien James Ramon · **MPL-2.0**
 

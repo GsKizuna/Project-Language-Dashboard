@@ -3,7 +3,7 @@
 # Project Language Dashboard
 ### Lokales Dashboard zur Analyse der in deinen Projekten verwendeten Technologien
 
-Ein **lokales, mehrsprachiges und eigenständiges** Dashboard, das Projekte auf einem Laufwerk oder in einem Ordner erkennt, bekannte Sprachen und Assets analysiert, Ergebnisse mit SQLite zwischenspeichert und Änderungen im Hintergrund überwacht.
+Ein **lokales, mehrsprachiges und eigenständiges** Dashboard, das Projekte auf mehreren Laufwerken oder in mehreren Ordnern erkennt, bekannte Sprachen und Assets analysiert, Ergebnisse mit SQLite zwischenspeichert und Änderungen im Hintergrund überwacht.
 
 [![GitHub Release](https://img.shields.io/github/v/release/GsKizuna/Project-Language-Dashboard?style=for-the-badge&logo=github&color=7c3aed)](https://github.com/GsKizuna/Project-Language-Dashboard/releases/latest)
 [![Python](https://img.shields.io/badge/Python-3.10%2B-3776AB?style=for-the-badge&logo=python&logoColor=white)](https://www.python.org/)
@@ -23,7 +23,7 @@ Ein **lokales, mehrsprachiges und eigenständiges** Dashboard, das Projekte auf 
 
 **Project Language Dashboard** bietet einen schnellen Überblick über die Technologien in lokalen Projekten.
 
-Jeder Ordner direkt unterhalb des gewählten Stammverzeichnisses wird als Projekt behandelt. Erkannte Dateien werden analysiert, Prozentwerte anhand ihrer Byte-Größe berechnet, Ergebnisse in SQLite gespeichert und Änderungen lösen nur für das betroffene Projekt eine erneute Analyse aus.
+Jeder Ordner direkt unterhalb jeder konfigurierten Quelle wird als Projekt behandelt. Erkannte Dateien werden analysiert, Prozentwerte anhand ihrer Byte-Größe berechnet, Ergebnisse in SQLite gespeichert und Änderungen lösen nur für das betroffene Projekt eine erneute Analyse aus.
 
 Das Projekt unterstützt **Windows**, **Linux**, **macOS**, **Docker** sowie **XAMPP / WAMP / Apache**.
 
@@ -70,6 +70,16 @@ Das Projekt unterstützt **Windows**, **Linux**, **macOS**, **Docker** sowie **X
 
 ---
 
+## Quellen- und Gruppenverwaltung
+
+- **Quellen:** mehrere Laufwerke oder Ordner hinzufügen, bearbeiten, aktivieren, deaktivieren oder entfernen. Beim Speichern startet eine Analyse. Nach Quelle filtern und alle oder einzelne Quellen analysieren. Erreichbare aktive Quellen werden überwacht; nach dem erneuten Anschließen eines Laufwerks eine Analyse starten. Der Cache deaktivierter oder vorübergehend unerreichbarer Quellen bleibt erhalten; deaktivierte Quellen werden nicht angezeigt.
+- **Erkennung:** jeder direkte Unterordner ist ein Projekt. Ein von einer Quelle ignorierter Ordner kann als separate Quelle hinzugefügt werden. Pfade identifizieren Projekte, erlauben gleiche Namen auf verschiedenen Laufwerken und vermeiden doppelte Pfade.
+- **Gruppen:** unter `/admin` Gruppen erstellen, bearbeiten oder löschen, Hintergrundfarbe und Reihenfolge einstellen oder Gruppen ausblenden. Projekte manuell zuordnen oder mehrere **Namenspräfixe** (keine Pfade) ohne Beachtung der Groß-/Kleinschreibung hinzufügen. Projekte können mehreren Gruppen angehören; Statistiken gelten je Gruppe, der Gesamtzähler zählt jedes Projekt einmal. Nicht zugeordnete Projekte werden separat angezeigt.
+- **Upgrade:** Server stoppen, SQLite sichern, Dateien ersetzen und neu starten. Bestehende Stammverzeichnisseinstellungen und Gruppenzuordnungen werden automatisch übernommen. Bei veralteter Browseroberfläche Cache leeren und erneutes Laden erzwingen.
+- **Docker:** nur eine über `PROJECTS_ROOT` definierte Quelle; die Quellenkonfiguration in der Oberfläche ist deaktiviert. Die Administration ist kein Authentifizierungssystem: Dienst nicht ohne externen Schutz in nicht vertrauenswürdigen Netzwerken veröffentlichen.
+
+---
+
 ## Betriebsarten
 
 | Modus | Typische Adresse |
@@ -99,7 +109,7 @@ run-dashboard-5050.bat
 http://127.0.0.1:5050/
 ```
 
-Beim ersten Start **Laufwerk konfigurieren** wählen und das Stammverzeichnis mit den Projektordnern angeben.
+Beim ersten Start **Quellen konfigurieren** wählen und Laufwerke oder Ordner mit den direkten Projektordnern hinzufügen.
 
 ---
 
@@ -277,7 +287,7 @@ Siehe [`CONTRIBUTING.md`](./CONTRIBUTING.md).
 <div align="center">
 
 **Project Language Dashboard**  
-**Version 1.0.0**
+**Version 1.0.1**
 
 Copyright © Damien James Ramon · **MPL-2.0**
 

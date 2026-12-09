@@ -1,0 +1,5 @@
+# Project Language Dashboard 1.0.1 — Sources multiples
+
+Arrêter la tâche planifiée, sauvegarder le dossier et la base SQLite (y compris les fichiers WAL/SHM s'ils existent), puis remplacer les fichiers et relancer. L'archive ne contient pas de base de données. La configuration root_path existante est utilisée jusqu'au premier enregistrement des sources. Le cache des sources désactivées ou retirées reste en base, mais leurs projets sont masqués. Les sources indisponibles restent visibles avec leur cache. Chaque source analyse ses sous-dossiers directs, comme auparavant. Les chemins identiques sont regroupés ; un projet parent et un projet enfant restent distincts. Pour reconnecter la surveillance après avoir rebranché un disque, lancer une nouvelle analyse. En Docker, PROJECTS_ROOT reste la source unique gérée par l'environnement. Aucun changement de port.
+
+Tests locaux recommandés : migration d'une copie de la base, ajout de deux dossiers contenant des projets homonymes, désactivation et réactivation, analyse d'une seule source, déconnexion temporaire d'un disque, groupes existants. Les tests Flask nécessitent les dépendances de requirements.txt.
